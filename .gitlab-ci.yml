@@ -8,6 +8,7 @@ publish-image:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   variables:
     BUILDKITD_FLAGS: "--oci-worker-no-process-sandbox --oci-worker-snapshotter=native"
+    UBUNTU_IMAGE: "reg.lmngtechteam.com/library/ubuntu:24.04"
   before_script:
     - umask 077
     - mkdir -p "$HOME/.docker"
@@ -19,4 +20,5 @@ publish-image:
       buildctl-daemonless.sh build
       --frontend dockerfile.v0
       --local context=. --local dockerfile=.
+      --opt "build-arg:UBUNTU_IMAGE=$UBUNTU_IMAGE"
       --output "type=image,name=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA,push=true"

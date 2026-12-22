@@ -1,4 +1,5 @@
-FROM ubuntu:24.04
+ARG UBUNTU_IMAGE=ubuntu:24.04
+FROM ${UBUNTU_IMAGE}
 
 RUN dpkg --add-architecture i386 && \
     apt-get update && \
