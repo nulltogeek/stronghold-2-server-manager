@@ -19,6 +19,7 @@ from starlette.websockets import WebSocketDisconnect
 
 GAME = Path("/game/Stronghold2.exe")
 LOG = Path("/state/game.log")
+AUTH_ENABLED = environ.get("MANAGER_AUTH", "basic") != "disabled"
 PASSWORD = environ.get("ADMIN_PASSWORD", "")
 DESKTOP_COOKIE = "sh2_desktop"
 
@@ -76,7 +77,7 @@ async def terminate(process):
 
 @asynccontextmanager
 async def lifespan(app):
-    if len(PASSWORD) < 12:
+    if AUTH_ENABLED and len(PASSWORD) < 12:
         raise RuntimeError("ADMIN_PASSWORD needs at least 12 characters.")
     app.state.session = GameSession()
     app.state.desktop_token = token_urlsafe(32)
@@ -134,8 +135,8 @@ def authorized(request):
     return compare_digest(credentials, ("admin:" + PASSWORD).encode())
 
 
-async def require_admin(request, call_next):
-    if not authorized(request):
+async def manager_http(request, call_next):
+    if AUTH_ENABLED and not authorized(request):
         return PlainTextResponse(
             "Sign in as admin.", status_code=401,
             headers={"WWW-Authenticate": 'Basic realm="Stronghold 2", charset="UTF-8"'},
@@ -237,7 +238,7 @@ app = Starlette(
         Mount("/", StaticFiles(directory=Path(__file__).with_name("static"), html=True)),
     ],
 )
-app.middleware("http")(require_admin)
+app.middleware("http")(manager_http)
 
 if __name__ == "__main__":
     uvicorn.run(app, host=environ.get("MANAGER_BIND", "127.0.0.1"),

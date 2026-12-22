@@ -59,6 +59,13 @@ Compose uses host networking on Linux so the game can send and receive LAN
 discovery traffic on the host's network when the game build supports it. The
 SSH tunnel carries the dashboard only.
 
+## Run without dashboard sign-in
+
+Set `MANAGER_AUTH=disabled` in the manager container environment when access is
+restricted by a trusted network or reverse proxy. Anyone who can reach the
+manager can operate the game. The Compose setup above uses password
+authentication by default.
+
 ## Extract the Persian installer on Linux
 
 For the Persian archive, extract the three installer files with UnRAR and
