@@ -1,0 +1,4 @@
+/.env
+/game-files/
+/state/
+__pycache__/

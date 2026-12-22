@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stronghold 2 Host Manager</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/manager.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div>
+          <p class="type">HOST MANAGER</p>
+          <h1>Stronghold 2</h1>
+        </div>
+        <p id="status" class="status" role="status">Checking host</p>
+      </header>
+
+      <div class="workspace">
+        <section class="console panel" aria-labelledby="console-heading">
+          <div class="panel-heading">
+            <h2 id="console-heading">Game screen</h2>
+            <a href="/desktop/" target="_blank" rel="noopener">Open in a new tab</a>
+          </div>
+          <div id="display" class="display">
+            <p>Start the game to open the host screen.</p>
+          </div>
+        </section>
+
+        <aside>
+          <section class="panel">
+            <div class="panel-heading"><h2>Host controls</h2></div>
+            <div class="controls">
+              <button type="button" data-action="start" disabled>Start game</button>
+              <button type="button" data-action="stop" disabled>Stop</button>
+              <button type="button" data-action="restart" disabled>Restart</button>
+              <p id="message" role="status"></p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><h2>Multiplayer</h2></div>
+            <ol>
+              <li>Use a build with working multiplayer on the host and both Windows PCs.</li>
+              <li>For LAN-capable builds, create the lobby in the game screen and join from Windows on the same LAN.</li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+
+      <details class="panel logs">
+        <summary>Game log</summary>
+        <pre id="logs">No game output yet.</pre>
+      </details>
+    </main>
+  </body>
+</html>

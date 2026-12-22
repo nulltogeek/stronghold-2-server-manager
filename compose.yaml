@@ -1,0 +1,26 @@
+services:
+  stronghold:
+    build: .
+    init: true
+    network_mode: host
+    restart: unless-stopped
+    stop_grace_period: 20s
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}"
+      MANAGER_BIND: "${MANAGER_BIND:-127.0.0.1}"
+      MANAGER_PORT: "${MANAGER_PORT:-8082}"
+    volumes:
+      - type: bind
+        source: "${GAME_FILES:-./game-files}"
+        target: /game
+        read_only: true
+        bind:
+          create_host_path: false
+      - stronghold-state:/state
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  stronghold-state:
