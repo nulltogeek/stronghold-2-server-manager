@@ -31,6 +31,15 @@
         <aside>
           <section class="panel">
             <div class="panel-heading"><h2>Host controls</h2></div>
+            <fieldset id="lan-options" disabled>
+              <legend>LAN options</legend>
+              <label>
+                <input id="computer-lords" type="checkbox" aria-describedby="computer-lords-note">
+                Allow computer lords
+              </label>
+              <p id="computer-lords-note">Available with the supported ModernDL v1.2 build.</p>
+              <p class="lan-note">Shared speed and custom victory rules require changes on the players’ game clients.</p>
+            </fieldset>
             <div class="controls">
               <button type="button" data-action="start" disabled>Start game</button>
               <button type="button" data-action="stop" disabled>Stop</button>
@@ -48,6 +57,14 @@
           </section>
         </aside>
       </div>
+
+      <details class="panel logs">
+        <summary>LAN speed diagnostics</summary>
+        <div class="diagnostics">
+          <button id="measure" type="button" disabled>Measure host for 30 seconds</button>
+          <p id="measurement" role="status">Available during a LAN match with the supported ModernDL build.</p>
+        </div>
+      </details>
 
       <details class="panel logs">
         <summary>Game log</summary>

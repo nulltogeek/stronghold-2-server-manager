@@ -19,6 +19,21 @@ takes a player slot, so choose a map with room for the host and both players.
 [Firefly's disc edition support page](https://firefly-studios.helpshift.com/hc/en/10-stronghold-2/faq/358-disc-version-only---stronghold-2-and-stronghold-legends-multiplayer-problems/)
 covers GameRanger on Windows.
 
+### ModernDL v1.2 LAN options
+
+Select **Allow computer lords** before **Start game**. Under **Multiplayer →
+Local Network**, host a lobby on a map with enough slots. The crossed sword and
+shield in the lobby opens the lord picker. This option uses a temporary copy
+of the supported ModernDL executable for the Linux host. The installed game
+files stay mounted read-only. Guests can use their regular ModernDL v1.2
+installation.
+
+During a match, **LAN speed diagnostics** samples the Linux host's simulation
+and network counters for 30 seconds. Raising the host scheduler to 60 in a LAN
+test with a stock guest left the shared simulation pacing near the stock
+baseline. Shared speed and the v7 last-team-standing rule rely on changes in
+the participants' game clients.
+
 ## Start the manager on Linux
 
 1. Use an x86-64 Linux host with Docker Engine and Docker Compose. Put your

@@ -3,13 +3,29 @@ const actionButtons = [...document.querySelectorAll("[data-action]")];
 const display = document.querySelector("#display");
 const message = document.querySelector("#message");
 const logs = document.querySelector("#logs");
+const lanOptions = document.querySelector("#lan-options");
+const computerLords = document.querySelector("#computer-lords");
+const computerLordsNote = document.querySelector("#computer-lords-note");
+const measureButton = document.querySelector("#measure");
+const measurement = document.querySelector("#measurement");
 let busy = false;
+let measuring = false;
+let gameWasRunning = null;
 
 function render(state) {
   const label = state.running ? "Game running" : "Game stopped";
   statusLabel.textContent = state.filesReady ? label : "Game files missing";
   statusLabel.classList.toggle("running", state.running);
   logs.textContent = state.logs || "No game output yet.";
+  if (gameWasRunning === null || gameWasRunning !== state.running) {
+    computerLords.checked = state.computerLords;
+  }
+  gameWasRunning = state.running;
+  lanOptions.disabled = busy || state.running || !state.lanToolsAvailable;
+  computerLordsNote.textContent = state.lanToolsAvailable
+    ? "Choose before starting the game."
+    : "Requires the supported ModernDL v1.2 executable.";
+  measureButton.disabled = measuring || state.measuring || !state.running || !state.lanToolsAvailable;
 
   for (const button of actionButtons) {
     button.disabled = busy || (button.dataset.action === "start" ? !state.filesReady || state.running : !state.running);
@@ -53,11 +69,19 @@ async function control(action) {
   const actions = {start: "Starting", stop: "Stopping", restart: "Restarting"};
   message.textContent = `${actions[action]} the game…`;
   for (const button of actionButtons) button.disabled = true;
+  lanOptions.disabled = true;
 
   try {
+    const headers = {"X-Stronghold-Manager": "1"};
+    let body;
+    if (action === "start") {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify({computerLords: computerLords.checked});
+    }
     const response = await fetch(`/api/game/${action}`, {
       method: "POST",
-      headers: {"X-Stronghold-Manager": "1"},
+      headers,
+      body,
     });
     const state = await response.json();
     if (!response.ok) throw new Error(state.error || "Unable to control the game.");
@@ -74,4 +98,27 @@ async function control(action) {
 for (const button of actionButtons) {
   button.addEventListener("click", () => control(button.dataset.action));
 }
+
+measureButton.addEventListener("click", async () => {
+  measuring = true;
+  measureButton.disabled = true;
+  measurement.textContent = "Measuring the host over 30 seconds…";
+  try {
+    const response = await fetch("/api/lan/measure", {
+      method: "POST",
+      headers: {"X-Stronghold-Manager": "1"},
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Measurement failed.");
+    measurement.textContent = [
+      `${result.ticksPerSecond} simulation ticks/s · Scheduler setting ${result.lanRate}`,
+      `${result.networkJobs} network jobs · ${result.networkWaitSamples}/${result.samples} samples waiting for network · ${result.stalledSeconds}/${result.seconds} seconds without a tick`,
+      `${result.meanUpdateGapMs} ms between updates · ${result.meanStepsPerUpdate} steps/update · ${result.meanStepWorkMs} ms of step work`,
+    ].join("\n");
+  } catch (error) {
+    measurement.textContent = error.message;
+  } finally {
+    measuring = false;
+  }
+});
 refresh();
